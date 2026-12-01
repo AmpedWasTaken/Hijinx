@@ -39,7 +39,15 @@ hijinx jwt --file token.txt
 hijinx jwt --file token.txt --public-key public.pem --issuer example --audience app --json
 ~~~
 
-Both commands support JSON output. Use `--help` for available options.
+Import a recorded HAR without network access:
+
+~~~sh
+hijinx import --file session.har --origin https://staging.example.test --session-cookie session --json
+~~~
+
+Use `--entry` to select one capture entry. HAR input is capped at 8 MiB and 200 analyzed responses; cookies are evaluated at the recorded capture time. Captures may omit or redact headers, so findings describe only recorded data.
+
+All commands support JSON output. Use `--help` for available options.
 
 ## Example output
 
@@ -73,6 +81,7 @@ Illustrative audit of a fictional response with a selected session cookie missin
 | Headers | HSTS, cache policy, referrer policy and framing indicators |
 | JWT | Structure, duplicate fields, time claims, issuer, audience and key references |
 | Signature | RS256 verification with a supplied trusted RSA public key |
+| Capture | Offline HAR import, exact-origin filtering and per-response audit |
 
 ## Scope
 
@@ -80,6 +89,6 @@ The HTTP audit sends one GET request without credentials or redirects. Select a 
 
 JWT analysis never contacts a server or fetches keys. A verified signature does not establish server acceptance or authorization. Numeric date checks currently support whole-second values; the 24-hour token and 30-day cookie thresholds are informational review criteria.
 
-Reports omit token values, cookie values and URL paths and queries. A single response cannot prove session rotation, logout invalidation or other lifecycle behavior. HAR imports and lifecycle comparisons are not implemented yet.
+Reports omit token values, cookie values and URL paths and queries. A single response cannot prove session rotation, logout invalidation or other lifecycle behavior. Lifecycle comparisons are not implemented yet.
 
 Only use Hijinx on systems and evidence you have permission to assess.

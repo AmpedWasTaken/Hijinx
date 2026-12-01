@@ -78,13 +78,17 @@ func Run(ctx context.Context, opts Options) (Report, error) {
 type addFinding func(id, state, severity, title, evidence, remedy string)
 
 func Analyze(u *url.URL, status int, headers http.Header, opts Options) Report {
+	return AnalyzeAt(u, status, headers, opts, time.Now())
+}
+
+func AnalyzeAt(u *url.URL, status int, headers http.Header, opts Options, captured time.Time) Report {
 	r := Report{Schema: 1, Origin: u.Scheme + "://" + u.Host, HTTP: status, Findings: []Finding{}}
 	add := func(id, state, severity, title, evidence, remedy string) {
 		r.Findings = append(r.Findings, Finding{id, state, severity, title, evidence, remedy})
 	}
 
 	checkHeaders(u, headers, opts, add)
-	r.Cookies = checkCookies(u, headers, opts, time.Now(), add)
+	r.Cookies = checkCookies(u, headers, opts, captured, add)
 	add("HJX-LIFECYCLE", "skipped", "info", "Session lifecycle", "single response cannot establish session rotation or invalidation", "")
 	return r
 }

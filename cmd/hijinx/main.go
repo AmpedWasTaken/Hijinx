@@ -38,6 +38,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		banner(out, false)
 		fmt.Fprintln(out, "  Usage: hijinx audit --url URL --authorized")
 		fmt.Fprintln(out, "         hijinx jwt --file PATH")
+		fmt.Fprintln(out, "         hijinx import --file PATH --origin URL")
 		fmt.Fprintln(out, "  Run a command with --help for options.")
 		return 0
 	}
@@ -47,6 +48,9 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	}
 	if args[0] == "jwt" {
 		return runJWT(args[1:], out, stderr)
+	}
+	if args[0] == "import" {
+		return runImport(args[1:], out, stderr)
 	}
 	if args[0] != "audit" {
 		fmt.Fprintln(stderr, "unknown command; use hijinx help")
