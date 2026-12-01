@@ -37,12 +37,16 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		banner(out, false)
 		fmt.Fprintln(out, "  Usage: hijinx audit --url URL --authorized")
-		fmt.Fprintln(out, "  Run hijinx audit --help for options.")
+		fmt.Fprintln(out, "         hijinx jwt --file PATH")
+		fmt.Fprintln(out, "  Run a command with --help for options.")
 		return 0
 	}
 	if args[0] == "version" || args[0] == "--version" {
 		fmt.Fprintln(out, version)
 		return 0
+	}
+	if args[0] == "jwt" {
+		return runJWT(args[1:], out, stderr)
 	}
 	if args[0] != "audit" {
 		fmt.Fprintln(stderr, "unknown command; use hijinx help")
