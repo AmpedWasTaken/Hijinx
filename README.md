@@ -12,13 +12,13 @@ Currently in development.
 
 ## Install
 
-Go 1.23 or newer.
+Build from source with Go 1.23 or newer. Tagged releases will be available from [GitHub Releases](https://github.com/AmpedWasTaken/Hijinx/releases) for Windows, Linux and macOS (amd64 and arm64). Verify downloads against `SHA256SUMS`.
 
 ~~~sh
 go install github.com/AmpedWasTaken/Hijinx/cmd/hijinx@latest
 ~~~
 
-Or build from source:
+Or clone the repository and build:
 
 ~~~sh
 go build -o hijinx ./cmd/hijinx
@@ -116,3 +116,7 @@ JWT analysis never contacts a server or fetches keys. A verified signature does 
 Reports omit token values, cookie values and URL paths and queries. A single response cannot prove session rotation, logout invalidation or other lifecycle behavior. Metadata comparisons do not verify server-side session behavior.
 
 Only use Hijinx on systems and evidence you have permission to assess.
+
+## License
+
+[MIT](LICENSE)
