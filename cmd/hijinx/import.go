@@ -35,8 +35,11 @@ func runImport(args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "provide --file PATH and --origin URL")
 		return 2
 	}
-	if !output.valid() {
-		fmt.Fprintln(stderr, "invalid severity filter or failure threshold")
+	if *asJSON && output.format == "terminal" {
+		output.format = "json"
+	}
+	if !output.valid() || (*asJSON && output.format != "json") {
+		fmt.Fprintln(stderr, "invalid output format, severity filter or failure threshold")
 		return 2
 	}
 	var input io.Reader = os.Stdin
@@ -56,7 +59,19 @@ func runImport(args []string, out, stderr io.Writer) int {
 		return 2
 	}
 	var counts totals
-	if *asJSON {
+	if output.format == "markdown" || output.format == "sarif" {
+		sections := make([]reportSection, 0, len(report.Responses))
+		for _, response := range report.Responses {
+			sections = append(sections, reportSection{Entry: response.Entry, Audit: response.Audit})
+			for _, f := range response.Audit.Findings {
+				counts.add(f, output)
+			}
+		}
+		limitation := fmt.Sprintf("%s Entries: %d total, %d analyzed, %d excluded, %d unusable.", report.Limitation, report.Entries, len(report.Responses), report.Excluded, report.Unusable)
+		if err := writeReport(out, output.format, report.Origin, limitation, sections); err != nil {
+			return 2
+		}
+	} else if output.format == "json" {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(report); err != nil {

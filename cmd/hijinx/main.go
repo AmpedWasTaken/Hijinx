@@ -84,8 +84,11 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		return 2
 	}
 
-	if !output.valid() {
-		fmt.Fprintln(stderr, "invalid severity filter or failure threshold")
+	if *asJSON && output.format == "terminal" {
+		output.format = "json"
+	}
+	if !output.valid() || (*asJSON && output.format != "json") {
+		fmt.Fprintln(stderr, "invalid output format, severity filter or failure threshold")
 		return 2
 	}
 
@@ -94,7 +97,17 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	if *asJSON {
+	if output.format == "markdown" || output.format == "sarif" {
+		if err := writeReport(out, output.format, report.Origin, "One response inspected. No server-side session behavior verified.", []reportSection{{Audit: report}}); err != nil {
+			return 2
+		}
+		var counts totals
+		for _, f := range report.Findings {
+			counts.add(f, output)
+		}
+		return counts.exitCode()
+	}
+	if output.format == "json" {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(report); err != nil {

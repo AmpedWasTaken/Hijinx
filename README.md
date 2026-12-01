@@ -59,6 +59,15 @@ All commands support JSON output and `--no-color`. Use `--help` for available op
 
 For HTTP audits and HAR imports, use `--verbose` for evidence and remediation, `--min-severity medium` to filter terminal rows, or `--fail-on medium` for CI. JSON always includes every check. Filters never affect the failure threshold or summary totals.
 
+Export HTTP or HAR findings directly to a report:
+
+~~~sh
+hijinx audit --url https://staging.example.test --authorized --session-cookie session --format markdown > report.md
+hijinx import --file session.har --origin https://staging.example.test --session-cookie session --format sarif > report.sarif
+~~~
+
+Markdown includes all checks. SARIF 2.1.0 includes observed findings of low severity or higher, with origin-level metadata rather than source-code locations. GitHub code scanning upload compatibility has not been validated.
+
 Exit codes: 0 completed, 1 observed finding met the requested threshold, 2 input or execution error, 3 no usable HAR responses.
 
 ## Example output

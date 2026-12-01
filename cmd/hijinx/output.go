@@ -15,9 +15,11 @@ type outputOptions struct {
 	verbose bool
 	min     string
 	fail    string
+	format  string
 }
 
 func (o *outputOptions) bind(flags *flag.FlagSet) {
+	flags.StringVar(&o.format, "format", "terminal", "output format: terminal, json, markdown, sarif")
 	flags.BoolVar(&o.noColor, "no-color", false, "disable ANSI colors")
 	flags.BoolVar(&o.verbose, "verbose", false, "show evidence and remediation")
 	flags.StringVar(&o.min, "min-severity", "info", "minimum terminal severity: info, low, medium, high, critical")
@@ -42,7 +44,8 @@ func severity(s string) int {
 }
 
 func (o outputOptions) valid() bool {
-	return severity(o.min) >= 0 && (o.fail == "" || severity(o.fail) > 0)
+	return severity(o.min) >= 0 && (o.fail == "" || severity(o.fail) > 0) &&
+		(o.format == "" || o.format == "terminal" || o.format == "json" || o.format == "markdown" || o.format == "sarif")
 }
 
 func useColor(out io.Writer, disabled bool) bool {
