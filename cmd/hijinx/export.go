@@ -98,8 +98,8 @@ func writeSARIF(out io.Writer, origin, limitation string, sections []reportSecti
 		"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
 		"version": "2.1.0",
 		"runs": []any{map[string]any{
-			"tool": map[string]any{"driver": map[string]any{"name": "Hijinx", "version": version, "rules": rules}},
-			"results": results,
+			"tool":       map[string]any{"driver": map[string]any{"name": "Hijinx", "version": version, "rules": rules}},
+			"results":    results,
 			"properties": map[string]string{"origin": origin, "limitation": limitation},
 		}},
 	}

@@ -18,7 +18,10 @@ jobs:
           cache: false
       - name: Formatting
         if: runner.os == 'Linux'
-        run: test -z "$(gofmt -l cmd internal)"
+        run: |
+          files="$(gofmt -l cmd internal)"
+          printf "%s\n" "$files"
+          test -z "$files"
       - run: go vet ./...
       - run: go test ./...
       - run: go build ./cmd/hijinx

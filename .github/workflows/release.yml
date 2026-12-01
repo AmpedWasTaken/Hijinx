@@ -19,7 +19,9 @@ jobs:
           cache: false
       - name: Validate
         run: |
-          test -z "$(gofmt -l cmd internal)"
+          files="$(gofmt -l cmd internal)"
+          printf "%s\n" "$files"
+          test -z "$files"
           go vet ./...
           go test -race ./...
       - name: Package
@@ -41,8 +43,10 @@ jobs:
             if [[ "$os" == windows ]]; then binary=hijinx.exe; fi
             CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=$version" -o "build/$name/$binary" ./cmd/hijinx
             cp README.md LICENSE "build/$name/"
+            mkdir -p "build/$name/assets"
+            cp assets/header.svg "build/$name/assets/"
             if [[ "$os" == windows ]]; then
-              (cd build && zip -q "../dist/$name.zip" "$name/$binary" "$name/README.md" "$name/LICENSE")
+              (cd build && zip -q "../dist/$name.zip" "$name/$binary" "$name/README.md" "$name/LICENSE" "$name/assets/header.svg")
             else
               tar -C build -czf "dist/$name.tar.gz" "$name"
             fi
