@@ -1,12 +1,24 @@
-# Hijinx
+<p align="center">
+  <img src="assets/header.svg" alt="Hijinx" width="100%">
+</p>
 
-A small HTTP session security auditor written in Go.
+<p align="center">
+  <a href="https://github.com/AmpedWasTaken/Hijinx/actions/workflows/ci.yml"><img src="https://github.com/AmpedWasTaken/Hijinx/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
 
-Currently in development. Inspects a single HTTP response for cookie attributes and authentication-related headers.
+Hijinx is a lightweight HTTP session security auditor written in Go. It checks cookie attributes and authentication-related response headers, and analyzes JWTs offline.
 
-## Build
+Currently in development.
+
+## Install
 
 Go 1.23 or newer.
+
+~~~sh
+go install github.com/AmpedWasTaken/Hijinx/cmd/hijinx@latest
+~~~
+
+Or build from source:
 
 ~~~sh
 go build -o hijinx ./cmd/hijinx
@@ -14,14 +26,60 @@ go build -o hijinx ./cmd/hijinx
 
 ## Usage
 
+Inspect a response on an authorized target:
+
 ~~~sh
-hijinx audit --url https://staging.example.test --authorized
-hijinx audit --url https://staging.example.test --authorized --session-cookie session --sensitive --json
+hijinx audit --url https://staging.example.test --authorized --session-cookie session --sensitive
 ~~~
 
-Only inspect systems you have permission to test. Hijinx sends one GET request, does not follow redirects, and does not send credentials or save response bodies. Cookie checks require the operator to identify the session cookie; other cookies are not treated as authentication cookies.
+Analyze a JWT locally:
 
-Checks cover Secure, HttpOnly, SameSite, cookie prefixes, domain and path scope, persistence, HSTS, cache policy, referrer policy and framing indicators. Cookie lifetimes and scope observations are review items, not proof of a vulnerability.
+~~~sh
+hijinx jwt --file token.txt
+hijinx jwt --file token.txt --public-key public.pem --issuer example --audience app --json
+~~~
 
-Reports omit cookie values and URL paths and queries. A single response cannot prove server-side session rotation, logout invalidation or other lifecycle behavior. JWT and offline imports are not yet implemented.
+Both commands support JSON output. Use `--help` for available options.
 
+## Example output
+
+Illustrative audit of a fictional response with a selected session cookie missing HttpOnly:
+
+~~~text
+  ][  HIJINX
+  HTTP Session Security Auditor
+
+  Origin   https://staging.example.test
+  Version  0.1.0-dev
+  HTTP     200
+  Cookies  1
+
+  HJX-038       passed   info   Positive HSTS max-age observed
+  HJX-039       passed   info   Explicit no-store directive present
+  HJX-042       skipped  info   Framing policy
+  HJX-001       passed   info   Secure attribute present
+  HJX-002       observed medium HttpOnly attribute absent
+  HJX-003       passed   info   Explicit SameSite restriction
+  HJX-LIFECYCLE skipped  info   Session lifecycle
+
+  One response inspected. No server-side session behavior verified.
+~~~
+
+## Checks
+
+| Area | Current coverage |
+| --- | --- |
+| Cookies | Secure, HttpOnly, SameSite, domain, path, persistence, prefixes and syntax |
+| Headers | HSTS, cache policy, referrer policy and framing indicators |
+| JWT | Structure, duplicate fields, time claims, issuer, audience and key references |
+| Signature | RS256 verification with a supplied trusted RSA public key |
+
+## Scope
+
+The HTTP audit sends one GET request without credentials or redirects. Select a known authentication cookie to evaluate its attributes; ordinary cookies are not automatically treated as session credentials.
+
+JWT analysis never contacts a server or fetches keys. A verified signature does not establish server acceptance or authorization. Numeric date checks currently support whole-second values; the 24-hour token and 30-day cookie thresholds are informational review criteria.
+
+Reports omit token values, cookie values and URL paths and queries. A single response cannot prove session rotation, logout invalidation or other lifecycle behavior. HAR imports and lifecycle comparisons are not implemented yet.
+
+Only use Hijinx on systems and evidence you have permission to assess.

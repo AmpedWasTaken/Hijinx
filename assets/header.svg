@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title desc">
+  <title id="title">Hijinx</title>
+  <desc id="desc">HTTP Session Security Auditor</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#16121e"/>
+      <stop offset="1" stop-color="#09090b"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#a78bfa" stroke-opacity=".065"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="1198" height="278" rx="18" fill="url(#bg)" stroke="#30283d"/>
+  <rect x="2" y="2" width="1196" height="276" rx="17" fill="url(#grid)"/>
+  <g fill="none" stroke="#a78bfa" stroke-width="12" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M70 77H99V145H70M145 77H116V145H145"/>
+  </g>
+  <text x="179" y="139" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-style="italic" font-size="82" letter-spacing="3" fill="#fafafa">HIJINX</text>
+  <text x="70" y="193" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#a1a1aa">HTTP Session Security Auditor</text>
+  <path d="M70 225H1130" stroke="#312b39"/>
+  <text x="70" y="251" font-family="monospace" font-size="13" letter-spacing="2" fill="#a78bfa">APPLICATION SECURITY / GO</text>
+  <g fill="none" stroke="#a78bfa" stroke-width="3" opacity=".23">
+    <path d="M980 64H1032V191H980M1101 64H1049V191H1101"/>
+  </g>
+</svg>
