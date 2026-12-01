@@ -90,7 +90,7 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	banner(out, !*noColor && !envNoColor && err == nil && info.Mode()&os.ModeCharDevice != 0 && os.Getenv("TERM") != "dumb")
 	fmt.Fprintf(out, "  Origin   %s\n  Version  %s\n  HTTP     %d\n  Cookies  %d\n\n", report.Origin, version, report.HTTP, report.Cookies)
 	for _, f := range report.Findings {
-		fmt.Fprintf(out, "  %-8s %-8s %s\n", f.ID, f.Status, f.Title)
+		fmt.Fprintf(out, "  %-13s %-8s %-6s %s\n", f.ID, f.Status, f.Severity, f.Title)
 	}
 	fmt.Fprintln(out, "\n  One response inspected. No server-side session behavior verified.")
 	return 0
