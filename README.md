@@ -55,7 +55,11 @@ hijinx compare --file session.har --origin https://staging.example.test --before
 
 Comparison reports changes in cookie issuance, expiration indicators and recorded security policies. Entry indices refer to the original capture order; select entries from the same test session. No cookie values are compared or emitted.
 
-All commands support JSON output. Use `--help` for available options.
+All commands support JSON output and `--no-color`. Use `--help` for available options.
+
+For HTTP audits and HAR imports, use `--verbose` for evidence and remediation, `--min-severity medium` to filter terminal rows, or `--fail-on medium` for CI. JSON always includes every check. Filters never affect the failure threshold or summary totals.
+
+Exit codes: 0 completed, 1 observed finding met the requested threshold, 2 input or execution error, 3 no usable HAR responses.
 
 ## Example output
 
@@ -70,13 +74,15 @@ Illustrative audit of a fictional response with a selected session cookie missin
   HTTP     200
   Cookies  1
 
-  HJX-038       passed   info   Positive HSTS max-age observed
-  HJX-039       passed   info   Explicit no-store directive present
-  HJX-042       skipped  info   Framing policy
-  HJX-001       passed   info   Secure attribute present
-  HJX-002       observed medium HttpOnly attribute absent
-  HJX-003       passed   info   Explicit SameSite restriction
-  HJX-LIFECYCLE skipped  info   Session lifecycle
+  HJX-038       PASSED   info       Positive HSTS max-age observed
+  HJX-039       PASSED   info       Explicit no-store directive present
+  HJX-042       SKIPPED  info       Framing policy
+  HJX-001       PASSED   info       Secure attribute present
+  HJX-002       OBSERVED medium   HttpOnly attribute absent
+  HJX-003       PASSED   info       Explicit SameSite restriction
+  HJX-LIFECYCLE SKIPPED  info       Session lifecycle
+
+  Summary  1 observed | 0 review | 4 passed | 2 skipped | 0 other
 
   One response inspected. No server-side session behavior verified.
 ~~~

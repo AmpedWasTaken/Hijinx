@@ -20,6 +20,7 @@ func runCompare(args []string, out, stderr io.Writer) int {
 	before := flags.Int("before", 0, "earlier one-based entry index")
 	after := flags.Int("after", 0, "later one-based entry index")
 	asJSON := flags.Bool("json", false, "emit JSON only")
+	noColor := flags.Bool("no-color", false, "disable ANSI colors")
 	var opts audit.Options
 	flags.StringVar(&opts.SessionCookie, "session-cookie", "", "name of known authentication cookie")
 	flags.BoolVar(&opts.Sensitive, "sensitive", false, "mark both responses sensitive for cache review")
@@ -59,7 +60,7 @@ func runCompare(args []string, out, stderr io.Writer) int {
 		return 0
 	}
 
-	banner(out, false)
+	banner(out, useColor(out, *noColor))
 	fmt.Fprintf(out, "  Origin   %s\n", report.Origin)
 	fmt.Fprintf(out, "  Before   entry %d | HTTP %d | %s\n", report.Before.Entry, report.Before.HTTP, report.Before.Cookie)
 	fmt.Fprintf(out, "  After    entry %d | HTTP %d | %s\n\n", report.After.Entry, report.After.HTTP, report.After.Cookie)

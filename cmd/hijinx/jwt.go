@@ -17,6 +17,7 @@ func runJWT(args []string, out, stderr io.Writer) int {
 	file := flags.String("file", "", "JWT file or - for stdin")
 	key := flags.String("public-key", "", "trusted RSA public key PEM file")
 	asJSON := flags.Bool("json", false, "emit JSON only")
+	noColor := flags.Bool("no-color", false, "disable ANSI colors")
 	var opts jwt.Options
 	flags.StringVar(&opts.Issuer, "issuer", "", "expected issuer")
 	flags.StringVar(&opts.Audience, "audience", "", "expected audience")
@@ -61,7 +62,7 @@ func runJWT(args []string, out, stderr io.Writer) int {
 		return 0
 	}
 
-	banner(out, false)
+	banner(out, useColor(out, *noColor))
 	fmt.Fprintf(out, "  Signature  %s\n\n", report.Signature)
 	for _, c := range report.Checks {
 		fmt.Fprintf(out, "  %-13s %-8s %s\n", c.ID, c.Status, c.Detail)

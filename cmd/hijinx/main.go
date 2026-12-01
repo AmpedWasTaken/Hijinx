@@ -35,7 +35,7 @@ func banner(out io.Writer, color bool) {
 
 func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
-		banner(out, false)
+		banner(out, useColor(out, false))
 		fmt.Fprintln(out, "  Usage: hijinx audit --url URL --authorized")
 		fmt.Fprintln(out, "         hijinx jwt --file PATH")
 		fmt.Fprintln(out, "         hijinx import --file PATH --origin URL")
@@ -70,7 +70,8 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	flags.BoolVar(&opts.Sensitive, "sensitive", false, "mark response as sensitive for cache policy review")
 	flags.DurationVar(&opts.Timeout, "timeout", 10*time.Second, "request timeout (max 30s)")
 	asJSON := flags.Bool("json", false, "emit JSON only")
-	noColor := flags.Bool("no-color", false, "disable ANSI colors")
+	var output outputOptions
+	output.bind(flags)
 
 	if err := flags.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -80,6 +81,11 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	}
 	if flags.NArg() != 0 {
 		fmt.Fprintln(stderr, "unexpected positional argument")
+		return 2
+	}
+
+	if !output.valid() {
+		fmt.Fprintln(stderr, "invalid severity filter or failure threshold")
 		return 2
 	}
 
@@ -94,16 +100,18 @@ func run(ctx context.Context, args []string, out, stderr io.Writer) int {
 		if err := enc.Encode(report); err != nil {
 			return 2
 		}
-		return 0
+		var counts totals
+		for _, f := range report.Findings {
+			counts.add(f, output)
+		}
+		return counts.exitCode()
 	}
 
-	info, err := os.Stdout.Stat()
-	_, envNoColor := os.LookupEnv("NO_COLOR")
-	banner(out, !*noColor && !envNoColor && err == nil && info.Mode()&os.ModeCharDevice != 0 && os.Getenv("TERM") != "dumb")
+	banner(out, useColor(out, output.noColor))
 	fmt.Fprintf(out, "  Origin   %s\n  Version  %s\n  HTTP     %d\n  Cookies  %d\n\n", report.Origin, version, report.HTTP, report.Cookies)
-	for _, f := range report.Findings {
-		fmt.Fprintf(out, "  %-13s %-8s %-6s %s\n", f.ID, f.Status, f.Severity, f.Title)
-	}
+	var counts totals
+	printFindings(out, report.Findings, output, &counts)
+	counts.summary(out)
 	fmt.Fprintln(out, "\n  One response inspected. No server-side session behavior verified.")
-	return 0
+	return counts.exitCode()
 }

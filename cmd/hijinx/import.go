@@ -19,6 +19,8 @@ func runImport(args []string, out, stderr io.Writer) int {
 	origin := flags.String("origin", "", "exact HTTP(S) origin to analyze")
 	entry := flags.Int("entry", 0, "one-based HAR entry index (0 for all)")
 	asJSON := flags.Bool("json", false, "emit JSON only")
+	var output outputOptions
+	output.bind(flags)
 	var opts audit.Options
 	flags.StringVar(&opts.SessionCookie, "session-cookie", "", "name of a known authentication cookie")
 	flags.BoolVar(&opts.Sensitive, "sensitive", false, "mark selected responses sensitive for cache review")
@@ -31,6 +33,10 @@ func runImport(args []string, out, stderr io.Writer) int {
 	}
 	if *file == "" || *origin == "" || flags.NArg() != 0 {
 		fmt.Fprintln(stderr, "provide --file PATH and --origin URL")
+		return 2
+	}
+	if !output.valid() {
+		fmt.Fprintln(stderr, "invalid severity filter or failure threshold")
 		return 2
 	}
 	var input io.Reader = os.Stdin
@@ -49,26 +55,31 @@ func runImport(args []string, out, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
+	var counts totals
 	if *asJSON {
 		enc := json.NewEncoder(out)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(report); err != nil {
 			return 2
 		}
+		for _, response := range report.Responses {
+			for _, f := range response.Audit.Findings {
+				counts.add(f, output)
+			}
+		}
 	} else {
-		banner(out, false)
+		banner(out, useColor(out, output.noColor))
 		fmt.Fprintf(out, "  Origin   %s\n  Entries  %d | %d analyzed | %d excluded | %d unusable\n\n", report.Origin, report.Entries, len(report.Responses), report.Excluded, report.Unusable)
 		for _, response := range report.Responses {
 			fmt.Fprintf(out, "  Entry %d | HTTP %d | Cookies %d\n", response.Entry, response.Audit.HTTP, response.Audit.Cookies)
-			for _, f := range response.Audit.Findings {
-				fmt.Fprintf(out, "    %-13s %-8s %-6s %s\n", f.ID, f.Status, f.Severity, f.Title)
-			}
+			printFindings(out, response.Audit.Findings, output, &counts)
 			fmt.Fprintln(out)
 		}
+		counts.summary(out)
 		fmt.Fprintln(out, "  "+report.Limitation)
 	}
 	if len(report.Responses) == 0 {
 		return 3
 	}
-	return 0
+	return counts.exitCode()
 }
