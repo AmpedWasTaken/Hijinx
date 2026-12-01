@@ -8,11 +8,13 @@
 
 Hijinx is a lightweight HTTP session security auditor written in Go. It checks cookie attributes and authentication-related response headers, and analyzes JWTs offline.
 
-Currently in development.
+The first public version focuses on passive auditing and offline evidence analysis.
 
 ## Install
 
-Build from source with Go 1.23 or newer. Tagged releases will be available from [GitHub Releases](https://github.com/AmpedWasTaken/Hijinx/releases) for Windows, Linux and macOS (amd64 and arm64). Verify downloads against `SHA256SUMS`.
+Download platform binaries from [GitHub Releases](https://github.com/AmpedWasTaken/Hijinx/releases) for Windows, Linux and macOS (amd64 and arm64). Verify downloads against `SHA256SUMS`.
+
+For Go 1.23 or newer:
 
 ~~~sh
 go install github.com/AmpedWasTaken/Hijinx/cmd/hijinx@latest
@@ -79,17 +81,17 @@ Illustrative audit of a fictional response with a selected session cookie missin
   HTTP Session Security Auditor
 
   Origin   https://staging.example.test
-  Version  0.1.0-dev
+  Version  0.1.0
   HTTP     200
   Cookies  1
 
-  HJX-038       PASSED   info       Positive HSTS max-age observed
-  HJX-039       PASSED   info       Explicit no-store directive present
-  HJX-042       SKIPPED  info       Framing policy
-  HJX-001       PASSED   info       Secure attribute present
+  HJX-038       PASSED   info     Positive HSTS max-age observed
+  HJX-039       PASSED   info     Explicit no-store directive present
+  HJX-042       SKIPPED  info     Framing policy
+  HJX-001       PASSED   info     Secure attribute present
   HJX-002       OBSERVED medium   HttpOnly attribute absent
-  HJX-003       PASSED   info       Explicit SameSite restriction
-  HJX-LIFECYCLE SKIPPED  info       Session lifecycle
+  HJX-003       PASSED   info     Explicit SameSite restriction
+  HJX-LIFECYCLE SKIPPED  info     Session lifecycle
 
   Summary  1 observed | 0 review | 4 passed | 2 skipped | 0 other
 

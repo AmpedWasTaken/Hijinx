@@ -24,6 +24,10 @@ jobs:
           test -z "$files"
           go vet ./...
           go test -race ./...
+      - name: Clean release workspace
+        run: |
+          rm -rf build dist
+          find cmd internal -type f -name '*_test.go' -delete
       - name: Package
         shell: bash
         run: |
@@ -60,7 +64,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: package
     runs-on: ubuntu-latest
     permissions:
@@ -76,4 +80,17 @@ jobs:
         run: |
           set -euo pipefail
           (cd dist && sha256sum -c SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "Hijinx $GITHUB_REF_NAME" --generate-notes
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+            target=(--verify-tag)
+          else
+            tag=v0.1.0
+            target=(--target "$GITHUB_SHA")
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag already published"
+            exit 0
+          fi
+          gh release create "$tag" dist/*.zip dist/*.tar.gz dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" "${target[@]}" --title "Hijinx $tag" \
+            --notes "Initial public version of Hijinx. Includes passive HTTP cookie and header auditing, offline JWT analysis with RS256 verification, HAR import and response comparison, and terminal, JSON, Markdown and SARIF reporting. Session lifecycle behavior and server-side token acceptance are not verified. Download the archive for your platform and check SHA256SUMS."

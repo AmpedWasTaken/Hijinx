@@ -14,7 +14,7 @@ import (
 	"github.com/AmpedWasTaken/Hijinx/internal/audit"
 )
 
-var version = "0.1.0-dev"
+var version = "0.1.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
